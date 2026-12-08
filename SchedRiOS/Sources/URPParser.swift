@@ -63,17 +63,17 @@ enum URPParser {
                 let span = integer(slot, "continuingSession", "continuingSessions", "step") ?? 1
                 let end = start + max(span, 1) - 1
 
-                var weeks = weeks(fromBitmap: string(slot, "classWeek"))
+                var weekList = URPParser.weeks(fromBitmap: string(slot, "classWeek"))
                 var weekText = string(slot, "weekDescription").trimmingCharacters(in: .whitespacesAndNewlines)
-                if weeks.isEmpty {
-                    weeks = weeks(fromText: weekText)
-                    if weeks.isEmpty { weeks = weeks(fromText: courseWeeksText) }
+                if weekList.isEmpty {
+                    weekList = URPParser.weeks(fromText: weekText)
+                    if weekList.isEmpty { weekList = URPParser.weeks(fromText: courseWeeksText) }
                 }
-                if weeks.isEmpty && weekText.isEmpty {
+                if weekList.isEmpty && weekText.isEmpty {
                     weekText = "每周"
                 }
                 if weekText.isEmpty {
-                    weekText = weeksText(from: weeks)
+                    weekText = URPParser.weeksText(from: weekList)
                 }
 
                 let building = string(slot, "teachingBuildingName").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -89,7 +89,7 @@ enum URPParser {
                                      place: place,
                                      campus: string(slot, "campusName").trimmingCharacters(in: .whitespacesAndNewlines),
                                      weeksText: weekText,
-                                     weeks: weeks,
+                                     weeks: weekList,
                                      weekDay: day,
                                      startSection: start,
                                      endSection: end))
@@ -183,13 +183,14 @@ enum URPParser {
 
         var result: [Course] = []
         for (_, group) in groups {
-            var sorted = group.sorted { $0.startSection < $1.startSection }
+            let sorted = group.sorted { $0.startSection < $1.startSection }
+            var queue = sorted
             var merged: [Course] = []
-            while !sorted.isEmpty {
-                var current = sorted.removeFirst()
-                while let next = sorted.first, next.startSection == current.endSection + 1 {
+            while !queue.isEmpty {
+                var current = queue.removeFirst()
+                while let next = queue.first, next.startSection == current.endSection + 1 {
                     current.endSection = next.endSection
-                    sorted.removeFirst()
+                    queue.removeFirst()
                 }
                 merged.append(current)
             }
