@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15-intel
@@ -12,33 +15,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show toolchain
-        run: |
-          sw_vers
-          xcodebuild -version
-          uname -m
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
-
-      - name: Build (no code signing)
+      - name: Build (log everything)
         run: |
           set -o pipefail
-          xcodebuild \
-            -project SchedR.xcodeproj \
-            -scheme SchedR \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGN_ENTITLEMENTS="" \
-            build
+          {
+            echo "== env =="
+            sw_vers || true
+            xcodebuild -version || true
+            uname -m || true
+            echo "== brew =="
+            brew install xcodegen
+            echo "== xcodegen =="
+            xcodegen --version
+            xcodegen generate --spec project.yml
+            echo "== xcodebuild =="
+            xcodebuild \
+              -project SchedR.xcodeproj \
+              -scheme SchedR \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGN_ENTITLEMENTS="" \
+              build
+          } 2>&1 | tee build.log
 
       - name: Package unsigned IPA
         run: |
@@ -57,4 +60,14 @@ jobs:
           name: SchedR-unsigned-ipa
           path: dist/SchedR-unsigned.ipa
           if-no-files-found: error
-          retention-days: 30
+
+      - name: Publish build log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cp build.log ci-build.log 2>/dev/null || true
+          git checkout -B ci-log
+          git add -f ci-build.log
+          git commit -m "ci: build log (auto)" || true
+          git push -f origin ci-log
