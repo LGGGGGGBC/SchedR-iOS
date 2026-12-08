@@ -25,6 +25,13 @@ targets:
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSExceptionDomains:
+            wxykt.tiangong.edu.cn:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSExceptionRequiresForwardSecrecy: false
+        NSFaceIDUsageDescription: "用于解锁已保存的课表数据"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lggggggbc.schedr

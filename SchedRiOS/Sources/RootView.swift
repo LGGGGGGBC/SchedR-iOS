@@ -11,6 +11,8 @@ struct RootView: View {
                 .tabItem { Label("日程", systemImage: "sun.max") }
             ScheduleView()
                 .tabItem { Label("课表", systemImage: "calendar") }
+            CampusView()
+                .tabItem { Label("校园", systemImage: "square.grid.2x2") }
             SettingsView()
                 .tabItem { Label("我的", systemImage: "person") }
         }
