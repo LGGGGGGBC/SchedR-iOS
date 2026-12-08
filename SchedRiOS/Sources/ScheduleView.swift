@@ -128,7 +128,22 @@ struct ScheduleView: View {
     }
 
     private func gridBackground(columnWidth: CGFloat) -> some View {
-        VStack而是
+        VStack(spacing: 0) {
+            ForEach(0..<SectionTimes.all.count, id: \.self) { _ in
+                HStack(spacing: 0) {
+                    Color.clear.frame(width: timeColumnWidth)
+                    ForEach(0..<7, id: \.self) { _ in
+                        Rectangle()
+                            .fill(Color(.systemBackground))
+                            .frame(width: columnWidth)
+                            .overlay(
+                                Rectangle().stroke(Color(.separator).opacity(0.35), lineWidth: 0.5)
+                            )
+                    }
+                }
+                .frame(height: rowHeight)
+            }
+        }
     }
 
     private var sectionLabels: some View {
