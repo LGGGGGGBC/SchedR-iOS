@@ -1,17 +1,14 @@
 name: Build unsigned IPA
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-
       - name: Build (no code signing)
         run: |
           set -o pipefail
@@ -39,7 +36,21 @@ jobs:
               CODE_SIGN_ENTITLEMENTS="" \
               build
           } 2>&1 | tee build.log
-
+      - name: Publish build errors on failure
+        if: failure()
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout -B ci-log
+          {
+            echo "== error lines =="
+            grep -nE "error:|warning: .*never used|error: linker" build.log | head -n 120 || true
+            echo "== tail =="
+            tail -n 100 build.log || true
+          } > ci-errors.txt
+          git add ci-errors.txt
+          git commit -m "ci: build errors $(date -u +%Y%m%dT%H%M%SZ)" || true
+          git push -f origin ci-log
       - name: Package unsigned IPA
         run: |
           set -e
@@ -50,7 +61,6 @@ jobs:
           cd dist
           zip -qry SchedR-unsigned.ipa Payload
           ls -lh SchedR-unsigned.ipa
-
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
