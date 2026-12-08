@@ -32,6 +32,7 @@ targets:
               NSExceptionAllowsInsecureHTTPLoads: true
               NSExceptionRequiresForwardSecrecy: false
         NSFaceIDUsageDescription: "用于解锁已保存的课表数据"
+        NSLocationWhenInUseUsageDescription: "用于查找附近的 U净洗衣房"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.lggggggbc.schedr

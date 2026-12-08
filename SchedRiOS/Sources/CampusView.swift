@@ -36,6 +36,10 @@ struct CampusView: View {
                 }
 
                 Section {
+                    NavigationLink(destination: UJingView()) {
+                        entry(name: "U净洗衣", detail: "洗衣房空闲、套餐与下单",
+                              icon: "tshirt.fill", color: Theme.palette[1])
+                    }
                     NavigationLink(destination: PowerView()) {
                         entry(name: "宿舍电费", detail: "慧新E校照明电费余额",
                               icon: "bolt.fill", color: Theme.palette[4])
