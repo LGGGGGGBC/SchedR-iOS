@@ -36,6 +36,10 @@ struct CampusView: View {
                 }
 
                 Section {
+                    NavigationLink(destination: PddView()) {
+                        entry(name: "拼多多快递", detail: "快递助手 + 多多驿站包裹与取件码",
+                              icon: "bag.fill", color: Theme.palette[0])
+                    }
                     NavigationLink(destination: CainiaoView()) {
                         entry(name: "菜鸟驿站", detail: "圆通妈妈驿站包裹与取件码",
                               icon: "shippingbox.fill", color: Theme.palette[3])
