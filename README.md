@@ -3,12 +3,12 @@
 天津工业大学校园助手 **SchedR 的 iOS 版（一期：课表核心）**。
 
 Android 原项目：[Alansmaolt/SchedR](https://github.com/Alansmaolt/SchedR)（Kotlin + Jetpack Compose + Chaquopy 跑 Python 抓教务）。
-本项目用 SwiftUI 重写了 iOS 端，**不依赖 Python、不依赖任何第三方库**，用原生的 URLSession + CryptoKit 直接跟 URP 教务系统通信。
+本项目用 SwiftUI 重写了 iOS 端，**不依赖 Python、不依赖任何第三方库**，用原生 URLSession + CryptoKit 直接跟 URP 教务系统通信。
 
 ## 一期做了什么
 
-- **教务登录**：复刻 Android 端 `urp_bridge.py` 的登录链路 —— 先取验证码图建立 JSESSIONID，再取登录页拿 `tokenValue`，最后 POST `/j_spring_security_check`；密码按页面 `md5.min.js` 的规则做双 MD5（`md5(md5(pw+SALT)) + "*" + md5(md5(pw))`）。
-- **验证码手动输入**：iOS 端没有跑 Tesseract 的环境，一期改成显示验证码图、手动输入，点图可换一张；登录失败会自动换新验证码（URP 的验证码是一次性的，提交即作废）。
+- **教务登录**：复刻 Android 端 `urp_bridge.py` 的登录链路 —— 先取验证码图建立 JSESSIONID，再取登录页拿 `tokenValue`，最后 POST `/j_spring_security_check`；密码按页面 `md5.min.js` 的规则做双 MD5（`md5(md5(pw+SALT)) + "*" + md5(md5(pw))`），与 Android 端单测向量一致。
+- **验证码手动输入**：iOS 端没有跑 Tesseract 的环境，一期改成显示验证码图、手动输入，点图可换一张；登录失败自动换新验证码（URP 的验证码是一次性的，提交即作废）。
 - **课表抓取与解析**：请求 `ajaxStudentSchedule/callback`，按 `urp_bridge.py` 的字段规则解析 `xkxx → timeAndPlaceList`，处理周次位图、`1-16周(单)` 文本、单双周；并把教务下发的单节粒度按「课名+星期+周次+地点+教师」合并成连堂课。
 - **课表网格**：7 天 × 1-10 节的周视图，周次左右切换、「本周」回跳，课程按名字取稳定配色，点格子看详情。
 - **日程**：今天 / 明天课程时间线，标出「正在上课」「下一节」，下拉手动同步。
@@ -16,23 +16,24 @@ Android 原项目：[Alansmaolt/SchedR](https://github.com/Alansmaolt/SchedR)（
 
 ## 还没做（Android 版有，iOS 一期没搬）
 
-空闲教室、成绩、考试、座位预约、U净（洗衣/饮水/洗浴/吹风）、学习通作业、快递、电费、桌面小组件、上课提醒，以及验证码自动识别。这些都在 Android 端，按需二期再搬。
+空闲教室、成绩、考试、座位预约、U净（洗衣/饮水/洗浴/吹风）、学习通作业、快递、电费、桌面小组件、上课提醒，以及验证码自动识别。
 
 ## 怎么出 ipa
 
-iOS 应用必须在 macOS + Xcode 上编译，所以本仓库自带 GitHub Actions 工作流：
+iOS 应用必须在 macOS + Xcode 上编译，所以本仓库自带 GitHub Actions 工作流（`.github/workflows/ios-ipa.yml`）：
 
-- 推送到 `main` 或手动 `workflow_dispatch` 触发 `.github/workflows/ios-ipa.yml`
-- 工作流用 `macos-14`，`brew install xcodegen` 生成工程，再 `xcodebuild` 以 `CODE_SIGNING_ALLOWED=NO` 编出未签名包
-- 产物：Actions 运行页 → Artifacts → `SchedR-unsigned-ipa`（里面是 `SchedR-unsigned.ipa`）
+- 推送到 `main` 或手动 `workflow_dispatch` 触发
+- 跑在 `macos-15-intel`（Intel runner；本账号下 `macos-14` 会解析成不可用的 arm64 配置，`macos-13` 已下线）
+- `brew install xcodegen` 生成工程，再 `xcodebuild` 以 `CODE_SIGNING_ALLOWED=NO` 编出未签名包，打包成 `Payload/SchedR.app` 的 ipa
+- 产物：Actions 运行页 → Artifacts → `SchedR-unsigned-ipa`（里面是 `SchedR-unsigned.ipa`，约 280 KB）
 
 ## 自签安装
 
-1. 从 Actions 下载 `SchedR-unsigned-ipa` 并解压出 `SchedR-unsigned.ipa`
-2. 用全能签 / 爱思助手 / AltStore / Sideloadly 等工具，选你自己的证书签名后安装
-3. 免费个人证书签的包 7 天到期，到期重新签一次即可
+1. 从 Actions 下载 `SchedR-unsigned-ipa`（.zip）并解压出 `SchedR-unsigned.ipa`
+2. 用全能签 / 爱思助手 / AltStore / Sideloadly 等工具，选自己的证书签名后安装
+3. 免费个人证书签的包 7 天到期，到期重新签一次
 
-Bundle ID：`com.lggggggbc.schedr`（用免费证书时如果提示已被占用，在签名工具里改成 `com.你的名字.schedr` 之类唯一值）。
+Bundle ID：`com.lggggggbc.schedr`（用免费证书若提示已被占用，在签名工具里改成唯一值即可）。App 图标目前是空的，签名工具里可以顺手换一个。
 
 ## 本地开发
 
@@ -42,7 +43,7 @@ xcodegen generate
 open SchedR.xcodeproj
 ```
 
-要求 Xcode 15+、iOS 16.0 以上真机/模拟器。工程文件由 `project.yml` 生成，`SchedR.xcodeproj` 和 `Info.plist` 没进仓库。
+要求 Xcode 15+（工作流实测 Xcode 16.4）、iOS 16.0 以上真机/模拟器。`SchedR.xcodeproj` 与 `Info.plist` 由 `project.yml` 生成，不进仓库。
 
 ## 目录
 
