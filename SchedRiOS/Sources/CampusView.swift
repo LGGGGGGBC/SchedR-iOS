@@ -36,6 +36,10 @@ struct CampusView: View {
                 }
 
                 Section {
+                    NavigationLink(destination: CainiaoView()) {
+                        entry(name: "菜鸟驿站", detail: "圆通妈妈驿站包裹与取件码",
+                              icon: "shippingbox.fill", color: Theme.palette[3])
+                    }
                     NavigationLink(destination: UJingView()) {
                         entry(name: "U净洗衣", detail: "洗衣房空闲、套餐与下单",
                               icon: "tshirt.fill", color: Theme.palette[1])
