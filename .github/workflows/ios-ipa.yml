@@ -38,7 +38,7 @@ jobs:
               CODE_SIGN_IDENTITY="" \
               CODE_SIGN_ENTITLEMENTS="" \
               build
-          } tees 2>&1 | tee build.log
+          } 2>&1 | tee build.log
 
       - name: Package unsigned IPA
         run: |
@@ -58,4 +58,3 @@ jobs:
           path: dist/SchedR-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
-          compression-level: 0
