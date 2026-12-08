@@ -27,6 +27,10 @@ struct CampusView: View {
                         entry(name: "学习通作业", detail: "未交作业、截止时间与所属课程",
                               icon: "doc.text.fill", color: Theme.palette[3])
                     }
+                    NavigationLink(destination: SeatView()) {
+                        entry(name: "座位预约", detail: "图书馆座位：查空位、选座、提交",
+                              icon: "chair.lounge.fill", color: Theme.palette[5])
+                    }
                 } header: {
                     Text("学习通")
                 }
