@@ -23,6 +23,15 @@ struct CampusView: View {
                 }
 
                 Section {
+                    NavigationLink(destination: HomeworkView()) {
+                        entry(name: "学习通作业", detail: "未交作业、截止时间与所属课程",
+                              icon: "doc.text.fill", color: Theme.palette[3])
+                    }
+                } header: {
+                    Text("学习通")
+                }
+
+                Section {
                     NavigationLink(destination: PowerView()) {
                         entry(name: "宿舍电费", detail: "慧新E校照明电费余额",
                               icon: "bolt.fill", color: Theme.palette[4])
