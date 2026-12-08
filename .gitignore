@@ -1,0 +1,8 @@
+build/
+dist/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+SchedRiOS/Info.plist
+xcuserdata/
+.DS_Store

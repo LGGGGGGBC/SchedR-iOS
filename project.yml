@@ -1,0 +1,42 @@
+name: SchedR
+options:
+  bundleIdPrefix: com.lggggggbc
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SchedR:
+    type: application
+    platform: iOS
+    sources:
+      - path: SchedRiOS/Sources
+    info:
+      path: SchedRiOS/Info.plist
+      properties:
+        CFBundleDisplayName: SchedR
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lggggggbc.schedr
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_BITCODE: NO
+schemes:
+  SchedR:
+    build:
+      targets:
+        SchedR: all
+    run:
+      config: Debug
+    archive:
+      config: Release
